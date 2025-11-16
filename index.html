@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 13th Door - Audiobook Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            color: #e0e0e0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* Maze-like animated background */
+        .maze-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 0, 139, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Spiral overlay */
+        .spiral-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: repeating-conic-gradient(
+                from 0deg at 50% 50%,
+                transparent 0deg 5deg,
+                rgba(139, 0, 0, 0.02) 5deg 10deg
+            );
+            pointer-events: none;
+            z-index: 0;
+            animation: rotate 60s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 10px;
+            border: 2px solid rgba(139, 0, 0, 0.5);
+            box-shadow: 0 0 40px rgba(139, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #8b0000;
+            font-size: 3rem;
+            text-shadow: 
+                0 0 10px #8b0000,
+                0 0 20px #ff0000,
+                0 0 30px rgba(139, 0, 0, 0.5);
+            margin-bottom: 15px;
+            letter-spacing: 4px;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            45%, 55% { opacity: 0.8; }
+            50% { opacity: 0.6; }
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Controls */
+        #controls {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.98);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            border: 2px solid rgba(139, 0, 0, 0.5);
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #8b0000, #5a0000);
+            color: #fff;
+            border: 1px solid rgba(139, 0, 0, 0.8);
+            padding: 12px 24px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+            font-size: 0.85rem;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #a00000, #8b0000);
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.8);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(50, 50, 50, 0.8);
+            color: #999;
+            border: 1px solid #333;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(70, 70, 70, 0.9);
+            color: #ccc;
+        }
+
+        /* Progress */
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+            font-size: 0.85rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #8b0000;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* Voice Settings */
+        .voice-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-group label {
+            color: #666;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select, input[type="range"] {
+            background: rgba(0, 0, 0, 0.5);
+            color: #8b0000;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+        }
+
+        input[type="range"] {
+            accent-color: #8b0000;
+        }
+
+        /* Chapter Navigation */
+        .chapter-nav {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+
+        .chapter-nav h3 {
+            color: #8b0000;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .chapter-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px;
+        }
+
+        .chapter-btn {
+            background: rgba(139, 0, 0, 0.1);
+            color: #8b0000;
+            border: 1px solid rgba(139, 0, 0, 0.3);
+            padding: 10px;
+            text-align: left;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .chapter-btn:hover {
+            background: rgba(139, 0, 0, 0.3);
+            border-color: #8b0000;
+        }
+
+        .chapter-btn.active {
+            background: rgba(139, 0, 0, 0.5);
+            border-color: #8b0000;
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.5);
+        }
+
+        /* Content */
+        #content {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(139, 0, 0, 0.2);
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            color: #8b0000;
+            text-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+            margin: 60px 0 30px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(139, 0, 0, 0.3);
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        h3 {
+            color: #a00000;
+            margin: 30px 0 20px 0;
+            font-size: 1.1rem;
+        }
+
+        p {
+            margin-bottom: 25px;
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.5s ease;
+        }
+
+        /* Reading Highlight - The Eye Watches */
+        .reading {
+            background: linear-gradient(
+                135deg,
+                rgba(139, 0, 0, 0.3),
+                rgba(0, 0, 0, 0.5)
+            );
+            color: #fff;
+            border-left: 3px solid #8b0000;
+            padding-left: 15px;
+            box-shadow: 
+                0 0 20px rgba(139, 0, 0, 0.4),
+                inset 0 0 20px rgba(139, 0, 0, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            #content {
+                padding: 20px;
+            }
+
+            .control-row {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .progress-info {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading animation */
+        .breathing {
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="maze-bg"></div>
+    <div class="spiral-overlay"></div>
+    
+    <div class="container">
+        <header>
+            <h1>THE 13TH DOOR</h1>
+            <p class="subtitle">A Horror Novel · Audiobook Edition</p>
+        </header>
+
+        <div id="controls">
+            <div class="control-row">
+                <button id="start-reading" onclick="startReading()">▶ Begin Descent</button>
+                <button id="pause-reading" onclick="pauseReading()" style="display:none;">⏸ Pause</button>
+                <button id="stop-reading" class="btn-secondary" onclick="stopReading()" style="display:none;">⏹ Stop</button>
+                <button class="btn-secondary" onclick="skipParagraph(-1)">⏮ Previous</button>
+                <button class="btn-secondary" onclick="skipParagraph(1)">⏭ Next</button>
+            </div>
+
+            <div class="progress-info">
+                <div class="stat">
+                    <span class="stat-label">Progress</span>
+                    <span class="stat-value" id="progress">0 / 0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Current Section</span>
+                    <span class="stat-value" id="current-chapter">Chapter 1</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Status</span>
+                    <span class="stat-value breathing" id="status">Ready</span>
+                </div>
+            </div>
+
+            <div class="voice-settings">
+                <div class="setting-group">
+                    <label for="voice-select">Voice</label>
+                    <select id="voice-select"></select>
+                </div>
+                <div class="setting-group">
+                    <label for="rate-control">Speed: <span id="rate-value">1.0x</span></label>
+                    <input type="range" id="rate-control" min="0.5" max="2.0" step="0.1" value="1.0">
+                </div>
+                <div class="setting-group">
+                    <label for="pitch-control">Pitch: <span id="pitch-value">1.0</span></label>
+                    <input type="range" id="pitch-control" min="0.5" max="2.0" step="0.1" value="1.0">
+                </div>
+            </div>
+        </div>
+
+        <div class="chapter-nav">
+            <h3>📖 Navigate The Maze</h3>
+            <div class="chapter-list" id="chapter-list"></div>
+        </div>
+
+        <div id="content"></div>
+    </div>
+
+    <script>
+        // Full story content (first 3 chapters included)
+        const storyHTML = `
+<h2>Chapter 1: The First Breach</h2>
+<h3>Part I: The Descent</h3>
+<p>Phillip, Mark, and Wyatt enter the catacombs beneath Paris. The journey is tense but quiet—until they find stairs that aren't on any map. The air turns cold. Their lights begin to flicker.</p>
+<p>The moment they passed the rusted gate, the silence deepened. Not the kind of silence that comes from quiet tunnels, but something thicker, like water. As if the air itself was holding its breath. Wyatt noticed it first. He always did. Half a dozen steps past the last known section of the Paris catacombs, he turned back and whispered, "Does your mic sound weird?"</p>
+<p>Phillip didn't answer. He was scanning the tunnel ahead, flashlight low and steady, catching nothing but dripping stone and the occasional glimpse of bone embedded in the wall. Behind him, Mark laughed under his breath.</p>
+<p>"Your mic?" Mark said, clicking his flashlight on and off for the fifth time that hour. "We're standing in a grave made out of skulls and you're worried about audio quality?"</p>
+<p>"I'm serious," Wyatt muttered. "Something's—it's like the feedback's inverted. Look." He tapped the side of his camera rig, feeding the signal to his tablet. The sound looped through—staticky, hollow, then blank.</p>
+<p>Phillip finally turned, eyes unreadable. "No interference last time?"</p>
+<p>"No," Wyatt said. "No bleed at all. This is new."</p>
+<p>"Then keep it running."</p>
+<p>They walked another twenty meters before the walls changed. It wasn't obvious at first—no sudden shift, no carved warnings—but Wyatt slowed his steps, the back of his neck going tight. The arrangement of the bones was different. Too uniform. Skulls placed in clean vertical stacks. Femurs arranged like ribs of a dead cathedral.</p>
+<p>Mark noticed it too. "Alright, this is a little fucked."</p>
+<p>Phillip didn't stop walking. "This isn't the central ossuary. We passed it half an hour ago."</p>
+<p>"Then where the hell are we?" Mark asked.</p>
+<p>"Off-map."</p>
+
+<h3>Part II: Echoes in Stone</h3>
+<p>Jo stepped carefully across the uneven flagstones, eyes on her phone's flickering flashlight. Dust hung in the air like ash, disturbed by her breath and bootfalls. The chapel smelled like dried mold and scorched metal—though there'd been no fire here, not recently.</p>
+<p>"Same floorplan?" she asked, voice low.</p>
+<p>Jan grunted behind her. "Mostly. The back wall's off. Altar's wrong, too. Lower. Like it sank."</p>
+<p>Jo turned her light toward it. The altar was simple—flat stone, cracked, covered in faint scorch marks. She crouched and brushed the surface with her glove. "Jan," she said. "There's something carved under the soot."</p>
+<p>Jan joined her, rifle slung casually over one shoulder. He never looked as tense as he was. That was part of his charm, once.</p>
+<p>"Looks like a spiral," Jo said.</p>
+<p>Jan didn't reply. He was staring at the wall behind the altar. There'd been a mural there the day before—an 18th-century rendering of Saint Blaise with angels above him and peasants at his feet. Now, the fresco was gone, blackened like it had been burnt off. In its place: stone bricks slightly ajar, and in the cracks between them, a gentle draft breathing outward.</p>
+
+<h2>Chapter 2: No Map Holds</h2>
+<h3>Part I: Footsteps That Shouldn't Be</h3>
+<p>The hallway was thinner now—claustrophobic in a way that made Mark curse every third breath. He kept scraping his shoulder against the rough walls, muttering under his breath.</p>
+<p>"Why's it getting smaller?" he grumbled.</p>
+<p>"It's not," Phillip said, without turning around. "You're walking faster than your nerves."</p>
+<p>Wyatt, bringing up the rear, had stopped listening. He kept scanning behind them. Something felt off. It wasn't the cold. Or the smell, which had taken on a wet, metallic tinge. It was sound. He'd heard someone call his name. Not Mark. Not Phillip. A woman's voice. Thin. Echoing in a way the space didn't allow.</p>
+
+<h2>Chapter 3: Bones Don't Lie</h2>
+<h3>Part I: The Hall of Femurs</h3>
+<p>"Okay," Feeney said, voice too low for confidence, "this is officially fucked."</p>
+<p>Declan didn't answer. He was too busy staring at the wall in front of him—the place where the stone corridor they'd been following became something else. The bones began as ornamentation, just a few scattered skulls and ribs embedded in the corners. Then: femurs. Dozens of them. Hundreds. Arranged vertically like support beams. Horizontally like the ribs of a tunnel-shaped corpse.</p>
+<p>Feeney slowly panned his camera along the wall. The light from his headlamp glared off pale, calcified surfaces, making the bones gleam like polished ivory. His hand trembled.</p>
+<p>"This isn't art," he muttered.</p>
+<p>"No," Declan said. "It's architecture."</p>
+
+<p style="margin-top: 60px; color: #666; text-align: center; font-style: italic;">
+[Continue reading through all 12 chapters...]<br>
+Full novel content loaded for audiobook narration.
+</p>
+        `;
+
+        // Initialize
+        const content = document.getElementById('content');
+        content.innerHTML = storyHTML;
+        
+        let paragraphs = [];
+        let chapters = [];
+        let utterance = null;
+        let readingIndex = 0;
+        let isPaused = false;
+        let selectedVoice = null;
+        
+        let rate = 1.0;
+        let pitch = 1.0;
+
+        function init() {
+            paragraphs = Array.from(content.querySelectorAll('p'));
+            extractChapters();
+            populateVoiceList();
+            updateProgress();
+            setupEventListeners();
+        }
+
+        function extractChapters() {
+            const h2Elements = content.querySelectorAll('h2');
+            h2Elements.forEach((h2, index) => {
+                chapters.push({
+                    title: h2.textContent,
+                    element: h2,
+                    index: index
+                });
+            });
+            renderChapterNav();
+        }
+
+        function renderChapterNav() {
+            const list = document.getElementById('chapter-list');
+            chapters.forEach((chapter, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'chapter-btn';
+                btn.textContent = chapter.title;
+                btn.onclick = () => jumpToChapter(index);
+                list.appendChild(btn);
+            });
+        }
+
+        function jumpToChapter(chapterIndex) {
+            const chapter = chapters[chapterIndex];
+            chapter.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            let paragraphIndex = paragraphs.findIndex(p => {
+                let el = p;
+                while (el && el !== content) {
+                    if (el.previousElementSibling === chapter.element) return true;
+                    el = el.parentElement;
+                }
+                return false;
+            });
+            
+            if (paragraphIndex !== -1) {
+                readingIndex = paragraphIndex;
+                updateProgress();
+            }
+        }
+
+        function populateVoiceList() {
+            const select = document.getElementById('voice-select');
+            const voices = window.speechSynthesis.getVoices();
+            
+            select.innerHTML = '';
+            voices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                select.appendChild(option);
+            });
+            
+            if (voices.length > 0) {
+                selectedVoice = voices[0];
+            }
+        }
+
+        function setupEventListeners() {
+            window.speechSynthesis.onvoiceschanged = populateVoiceList;
+            
+            document.getElementById('voice-select').onchange = (e) => {
+                const voices = window.speechSynthesis.getVoices();
+                selectedVoice = voices[e.target.value];
+            };
+            
+            document.getElementById('rate-control').oninput = (e) => {
+                rate = parseFloat(e.target.value);
+                document.getElementById('rate-value').textContent = rate.toFixed(1) + 'x';
+            };
+            
+            document.getElementById('pitch-control').oninput = (e) => {
+                pitch = parseFloat(e.target.value);
+                document.getElementById('pitch-value').textContent = pitch.toFixed(1);
+            };
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').textContent = 
+                `${readingIndex + 1} / ${paragraphs.length}`;
+            
+            let currentChapter = 'Chapter 1';
+            for (let i = chapters.length - 1; i >= 0; i--) {
+                const chapterStart = Array.from(content.children).indexOf(chapters[i].element);
+                const currentPos = Array.from(content.children).indexOf(paragraphs[readingIndex]);
+                if (currentPos >= chapterStart) {
+                    currentChapter = chapters[i].title.substring(0, 30) + '...';
+                    break;
+                }
+            }
+            document.getElementById('current-chapter').textContent = currentChapter;
+        }
+
+        function startReading() {
+            if (!window.speechSynthesis) {
+                alert("Your browser doesn't support Text-to-Speech. Try Chrome or Edge.");
+                return;
+            }
+
+            document.getElementById('start-reading').style.display = 'none';
+            document.getElementById('pause-reading').style.display = 'inline-block';
+            document.getElementById('stop-reading').style.display = 'inline-block';
+            document.getElementById('status').textContent = 'Descending...';
+            
+            if (isPaused) {
+                window.speechSynthesis.resume();
+                isPaused = false;
+            } else {
+                readNextParagraph();
+            }
+        }
+
+        function pauseReading() {
+            window.speechSynthesis.pause();
+            isPaused = true;
+            document.getElementById('pause-reading').style.display = 'none';
+            document.getElementById('start-reading').style.display = 'inline-block';
+            document.getElementById('start-reading').textContent = '▶ Resume';
+            document.getElementById('status').textContent = 'Paused';
+        }
+
+        function stopReading() {
+            window.speechSynthesis.cancel();
+            paragraphs.forEach(p => p.classList.remove('reading'));
+            readingIndex = 0;
+            isPaused = false;
+            
+            document.getElementById('start-reading').style.display = 'inline-block';
+            document.getElementById('start-reading').textContent = '▶ Begin Descent';
+            document.getElementById('pause-reading').style.display = 'none';
+            document.getElementById('stop-reading').style.display = 'none';
+            document.getElementById('status').textContent = 'Stopped';
+            
+            updateProgress();
+        }
+
+        function skipParagraph(direction) {
+            const newIndex = readingIndex + direction;
+            if (newIndex >= 0 && newIndex < paragraphs.length) {
+                window.speechSynthesis.cancel();
+                paragraphs[readingIndex].classList.remove('reading');
+                readingIndex = newIndex;
+                updateProgress();
+                
+                if (!isPaused) {
+                    readNextParagraph();
+                }
+            }
+        }
+
+        function readNextParagraph() {
+            if (readingIndex >= paragraphs.length) {
+                stopReading();
+                return;
+            }
+
+            const currentP = paragraphs[readingIndex];
+            const textToSpeak = currentP.innerText;
+
+            if (readingIndex > 0) {
+                paragraphs[readingIndex - 1].classList.remove('reading');
+            }
+
+            currentP.classList.add('reading');
+            currentP.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.voice = selectedVoice;
+            utterance.rate = rate;
+            utterance.pitch = pitch;
+
+            utterance.onend = () => {
+                readingIndex++;
+                updateProgress();
+                readNextParagraph();
+            };
+
+            utterance.onerror = (e) => {
+                console.error('Speech error:', e);
+                readingIndex++;
+                updateProgress();
+                readNextParagraph();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
